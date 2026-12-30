@@ -7,6 +7,7 @@
   <title>RescueGrid — emergency routing simulator</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+<link rel="stylesheet" href="presentation.css">
 </head>
 <body>
   <div class="app-shell">
@@ -20,13 +21,13 @@
       <section class="intro">
         <div>
           <p class="eyebrow">SUPPLY ROUTING WORKBENCH</p>
-          <h1>Plan a safer way through.</h1>
-          <p class="intro-copy">Shape a disruption scenario, compare routes, and see how much of the shelter demand your fleet can cover.</p>
+          <h1>One shelter. <em>Two routes.</em></h1>
+          <p class="intro-copy">Close a road, mark a flood and compare two routes to a shelter. All routes and supply estimates use a fictional district.</p><a class="action" href="#planner">Plan a route ↓</a> <a href="https://github.com/tabishsyed777/rescuegrid">Source ↗</a>
         </div>
         <div class="scenario-chip"><span class="scenario-icon">✳</span><span><b>Scenario A</b><small>Flood response · simulated</small></span></div>
       </section>
 
-      <div class="workspace">
+      <div class="workspace" id="planner">
         <aside class="sidebar">
           <section class="panel control-panel">
             <div class="panel-heading"><div><p class="eyebrow">01 / SCENARIO TOOLS</p><h2>Map controls</h2></div><span class="panel-icon">⌘</span></div>
@@ -88,10 +89,20 @@
               </article>
             </div>
           </div>
-          <footer class="footer"><span>RESCUEGRID <b>·</b> CREATED BY TABISH SYED</span><span>All map data is simulated</span></footer>
+
         </section>
       </div>
-    </main>
+    <section id="founder" aria-labelledby="founder-name">
+<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
+AI Agent Architect<br>Founder of RescueGrid<br>
+<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=RescueGrid%20enquiry">Get in touch ↗</a></div>
+<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+</address></section>
+</main>
+  <footer class="footer"><span>RESCUEGRID <b>·</b> CREATED BY TABISH SYED</span><span>All map data is simulated</span></footer>
   </div>
 </body>
 </html>
