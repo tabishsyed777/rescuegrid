@@ -3,35 +3,67 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="An interactive emergency supply routing simulator with flood and road-closure scenarios.">
-  <title>RescueGrid — emergency routing simulator</title>
+  <meta name="description" content="RescueGrid is an interactive emergency supply routing simulator with flood levels, road closures, preset scenarios, adjustable risk weighting, and fleet dispatch planning.">
+  <title>RescueGrid — Emergency Supply Routing Simulator</title>
+  <link rel="canonical" href="https://tabishsyed777.github.io/rescuegrid/">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="presentation.css">
   <script src="app.js" defer></script>
-<link rel="stylesheet" href="presentation.css">
 </head>
 <body>
   <div class="app-shell">
     <header class="topbar">
-      <a class="brand" href="#" aria-label="RescueGrid home"><span class="brand-mark">R</span><span>RescueGrid</span></a>
-      <div class="topbar-meta"><span class="live-dot"></span> SCENARIO SIMULATOR <span class="topbar-divider">/</span> FICTIONAL DISTRICT</div>
-      <span class="version-tag">FIELD PLANNER <b>01</b></span>
+      <a class="brand" href="#top" aria-label="RescueGrid home"><span class="brand-mark">R</span><span>RescueGrid</span></a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#planner">Planner</a>
+        <a href="#how">How routing works</a>
+        <a href="#dispatch-guide">Dispatch math</a>
+        <a href="#limits">Scope &amp; limits</a>
+        <a href="#founder">Founder</a>
+        <a class="nav-cta" href="https://github.com/tabishsyed777/rescuegrid">GitHub ↗</a>
+      </nav>
     </header>
 
-    <main>
+    <main id="top">
       <section class="intro">
         <div>
-          <p class="eyebrow">SUPPLY ROUTING WORKBENCH</p>
+          <p class="eyebrow">SUPPLY ROUTING WORKBENCH · FICTIONAL DISTRICT</p>
           <h1>One shelter. <em>Two routes.</em></h1>
-          <p class="intro-copy">Close a road, mark a flood and compare two routes to a shelter. All routes and supply estimates use a fictional district.</p><a class="action" href="#planner">Plan a route ↓</a> <a href="https://github.com/tabishsyed777/rescuegrid">Source ↗</a>
+          <p class="intro-copy">Place flood hazards, close roads, tune the safety penalty, and compare Dijkstra’s quickest path against a risk-aware bypass — complete with fleet dispatch sizing and exportable scenario plans.</p>
+          <div class="hero-actions">
+            <a class="action" href="#planner">Open planner ↓</a>
+            <a class="ghost-link" href="#how">How it works</a>
+            <a class="ghost-link" href="https://github.com/tabishsyed777/rescuegrid#readme">Documentation ↗</a>
+          </div>
+          <div class="hero-kpis">
+            <div><b>14 × 10</b><small>Interactive grid</small></div>
+            <div><b>2× Dijkstra</b><small>Live dual routing</small></div>
+            <div><b>4 presets</b><small>Built-in scenarios</small></div>
+            <div><b>0 deps</b><small>Offline static app</small></div>
+          </div>
         </div>
-        <div class="scenario-chip"><span class="scenario-icon">✳</span><span><b>Scenario A</b><small>Flood response · simulated</small></span></div>
+        <figure class="hero-visual">
+          <img src="images/hero-illustration.jpg" width="1280" height="720" alt="Isometric illustration of a riverside district showing a depot, a shelter, blue flood contours, an amber quickest route, and a teal risk-aware route">
+          <figcaption><span>Quickest vs. risk-aware routing around flood zones</span><span class="pill-light">Simulated</span></figcaption>
+        </figure>
+      </section>
+
+      <!-- Preset scenario bar -->
+      <section class="preset-bar" aria-label="Preset disaster scenarios">
+        <div class="preset-label">Load preset scenario:</div>
+        <div class="preset-buttons">
+          <button type="button" class="preset-btn is-active" data-preset="river">Scenario A · River Surge</button>
+          <button type="button" class="preset-btn" data-preset="bridge">Scenario B · Bridge Outage</button>
+          <button type="button" class="preset-btn" data-preset="flash">Scenario C · Flash Flood</button>
+          <button type="button" class="preset-btn" data-preset="clear">Clear All Hazards</button>
+        </div>
       </section>
 
       <div class="workspace" id="planner">
         <aside class="sidebar">
           <section class="panel control-panel">
             <div class="panel-heading"><div><p class="eyebrow">01 / SCENARIO TOOLS</p><h2>Map controls</h2></div><span class="panel-icon">⌘</span></div>
-            <p class="section-hint">Choose a tool, then click a tile on the map.</p>
+            <p class="section-hint">Choose a tool, then click any tile on the 14 × 10 map.</p>
             <div class="tool-list" role="group" aria-label="Map editing tools">
               <button class="tool-button" type="button" data-tool="depot"><span class="tool-symbol depot-symbol">D</span><span><b>Move depot</b><small>Dispatch origin</small></span><span class="tool-check"></span></button>
               <button class="tool-button" type="button" data-tool="shelter"><span class="tool-symbol shelter-symbol">S</span><span><b>Move shelter</b><small>Supply destination</small></span><span class="tool-check"></span></button>
@@ -39,47 +71,75 @@
               <button class="tool-button" type="button" data-tool="block"><span class="tool-symbol block-symbol">×</span><span><b>Close road</b><small>Block a map tile</small></span><span class="tool-check"></span></button>
               <button class="tool-button" type="button" data-tool="clear"><span class="tool-symbol clear-symbol">↺</span><span><b>Clear tile</b><small>Remove disruption</small></span><span class="tool-check"></span></button>
             </div>
-            <div class="flood-level-row"><label for="floodLevel">Flood level</label><select id="floodLevel"><option value="1">1 · Low</option><option value="2" selected>2 · Medium</option><option value="3">3 · High</option></select></div>
+            <div class="flood-level-row">
+              <label for="floodLevel">Flood severity</label>
+              <select id="floodLevel">
+                <option value="1">1 · Low</option>
+                <option value="2" selected>2 · Medium</option>
+                <option value="3">3 · High</option>
+              </select>
+            </div>
+            <div class="slider-control">
+              <label for="riskWeight">Risk penalty weight <span id="riskWeightVal">2.1×</span></label>
+              <input id="riskWeight" type="range" min="0.5" max="5" step="0.1" value="2.1">
+              <small>Higher values steer the Risk-aware route further away from flooded tiles.</small>
+            </div>
           </section>
 
           <section class="panel demand-panel">
             <div class="panel-heading"><div><p class="eyebrow">02 / SUPPLY PLAN</p><h2>Shelter demand</h2></div><span class="panel-icon">↗</span></div>
-            <p class="section-hint">Estimate a simple delivery plan.</p>
-            <div class="field-row"><label for="demand">Relief kits needed</label><div class="input-wrap"><input id="demand" type="number" min="1" max="10000" value="120"><span>kits</span></div></div>
+            <p class="section-hint">Estimate vehicles and round-trips needed to serve the shelter.</p>
+            <div class="field-row"><label for="demand">Relief kits needed</label><div class="input-wrap"><input id="demand" type="number" min="0" max="10000" value="120"><span>kits</span></div></div>
             <div class="field-row"><label for="capacity">Truck capacity</label><div class="input-wrap"><input id="capacity" type="number" min="1" max="1000" value="40"><span>kits / truck</span></div></div>
             <div class="field-row"><label for="fleet">Available trucks</label><div class="input-wrap"><input id="fleet" type="number" min="0" max="1000" value="4"><span>vehicles</span></div></div>
             <div class="dispatch-result" id="dispatchResult" aria-live="polite"></div>
+            <div class="dispatch-metrics" id="dispatchMetrics"></div>
           </section>
 
-          <div class="disclaimer"><span>ⓘ</span><p><b>Planning demo only.</b> Use verified maps and emergency-service guidance for real incidents.</p></div>
+          <div class="disclaimer"><span>ⓘ</span><p><b>Educational simulation only.</b> Do not use for real emergency dispatch. Always follow verified local maps and emergency-service guidance.</p></div>
         </aside>
 
         <section class="map-column">
           <div class="panel map-panel">
             <div class="map-header">
               <div><p class="eyebrow">03 / DISTRICT MAP</p><h2>Northbank district</h2></div>
-              <div class="map-actions"><button type="button" class="secondary-button" id="resetScenario">Reset scenario</button><button type="button" class="primary-button" id="runPlanner"><span>↻</span> Recalculate</button></div>
+              <div class="map-actions">
+                <button type="button" class="secondary-button" id="exportPlan">Export JSON</button>
+                <button type="button" class="secondary-button" id="resetScenario">Reset</button>
+                <button type="button" class="primary-button" id="runPlanner">↻ Recalculate</button>
+              </div>
             </div>
-            <div class="map-meta"><span><i class="map-dot"></i> 14 × 10 tile network</span><span id="routeStatus" role="status" aria-live="polite">Routes are up to date</span></div>
+            <div class="map-meta">
+              <span><i class="map-dot"></i> 14 × 10 tile network</span>
+              <span id="tileInspector">Hover a tile to inspect edge cost</span>
+              <span id="routeStatus" role="status" aria-live="polite">Routes are up to date</span>
+            </div>
             <div class="map-scroll">
               <div id="mapGrid" class="map-grid" role="grid" aria-label="Northbank district simulated road map"></div>
             </div>
             <div class="legend">
-              <span><i class="legend-swatch depot-swatch"></i> Depot</span>
-              <span><i class="legend-swatch shelter-swatch"></i> Shelter</span>
-              <span><i class="legend-swatch flood-swatch"></i> Flood</span>
-              <span><i class="legend-swatch block-swatch"></i> Closed</span>
+              <span><i class="legend-swatch depot-swatch"></i> Depot (D)</span>
+              <span><i class="legend-swatch shelter-swatch"></i> Shelter (S)</span>
+              <span><i class="legend-swatch flood-swatch"></i> Flood (1–3)</span>
+              <span><i class="legend-swatch block-swatch"></i> Closed (×)</span>
               <span><i class="legend-line fast-line"></i> Quickest</span>
               <span><i class="legend-line safe-line"></i> Risk-aware</span>
             </div>
           </div>
 
           <div class="route-section">
-            <div class="route-section-heading"><div><p class="eyebrow">04 / ROUTE COMPARISON</p><h2>Two ways to reach the shelter</h2></div><span class="compare-badge">LIVE COMPARISON</span></div>
+            <div class="route-section-heading">
+              <div><p class="eyebrow">04 / ROUTE COMPARISON</p><h2>Two ways to reach the shelter</h2></div>
+              <div class="focus-controls">
+                <button type="button" class="focus-chip is-active" data-focus="both">Show both</button>
+                <span class="compare-badge">LIVE COMPARISON</span>
+              </div>
+            </div>
+            <div class="tradeoff-banner" id="tradeoffBanner" aria-live="polite"></div>
             <div class="route-cards">
               <article class="route-card fastest-card" id="fastCard">
                 <div class="route-card-top"><span class="route-label"><i></i> QUICKEST</span><button type="button" class="focus-button" data-focus="fast">Focus route</button></div>
-                <h3 id="fastTitle">Calculating route…</h3><p id="fastSummary">Uses the lower estimated travel cost.</p>
+                <h3 id="fastTitle">Calculating route…</h3><p id="fastSummary">Minimizes estimated travel cost.</p>
                 <div class="route-stats"><div><small>DISTANCE</small><b id="fastDistance">—</b></div><div><small>EST. TIME</small><b id="fastTime">—</b></div><div><small>EXPOSURE</small><b id="fastRisk">—</b></div></div>
               </article>
               <article class="route-card safer-card" id="safeCard">
@@ -89,20 +149,101 @@
               </article>
             </div>
           </div>
-
         </section>
       </div>
-    <section id="founder" aria-labelledby="founder-name">
-<img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
-<div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
-AI Agent Architect<br>Founder of RescueGrid<br>
-<a class="mail" href="mailto:tabishsyed05@gmail.com?subject=RescueGrid%20enquiry">Get in touch ↗</a></div>
-<address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
-<a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
-<a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
-</address></section>
-</main>
-  <footer class="footer"><span>RESCUEGRID <b>·</b> CREATED BY TABISH SYED</span><span>All map data is simulated</span></footer>
+
+      <!-- How Routing Works -->
+      <section id="how" class="info-section" aria-labelledby="how-title">
+        <div class="info-head">
+          <p class="eyebrow">05 / ALGORITHM &amp; COST MODEL</p>
+          <h2 id="how-title">How RescueGrid evaluates every road tile</h2>
+          <p>The district is modeled as a four-neighbor graph (north, south, east, west). Whenever you edit a tile or change the risk weight, RescueGrid runs Dijkstra’s shortest-path algorithm twice from depot to shelter.</p>
+        </div>
+        <div class="info-grid-3">
+          <article class="info-card">
+            <span class="info-step">Quickest cost</span>
+            <h3>Time-first traversal</h3>
+            <p>Each move costs <code>1 + flood × 0.25</code>. Shallow water slows vehicles slightly, so this route may cut directly through flooded roads when the detour would be longer.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-step">Risk-aware cost</span>
+            <h3>Exposure-penalized traversal</h3>
+            <p>Each move costs <code>1 + flood × (0.25 + w)</code> where <code>w</code> is the adjustable risk weight (default <code>2.1</code>). Even a single level-3 flood tile costs <code>8.05</code> points, favoring dry bypasses.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-step">Disconnected graph</span>
+            <h3>Explicit unreachable handling</h3>
+            <p>Closed roads (<code>×</code>) are impassable edges. If closures partition the depot from the shelter, both cards report <strong>No route available</strong> rather than returning a broken path.</p>
+          </article>
+        </div>
+        <div class="formula-box">
+          <b>Travel &amp; exposure metrics:</b><br>
+          <code>estimated_minutes = round(moves × 3 + total_flood_exposure × 2)</code> &nbsp;|&nbsp;
+          <code>trips_needed = ceil(demand / truck_capacity)</code>
+        </div>
+      </section>
+
+      <!-- Dispatch Math Table -->
+      <section id="dispatch-guide" class="info-section" aria-labelledby="dispatch-title">
+        <div class="info-head">
+          <p class="eyebrow">06 / PLANNING REFERENCE</p>
+          <h2 id="dispatch-title">Example dispatch tradeoffs</h2>
+          <p>How supply demand, truck capacity, and route exposure interact for a single-wave relief run.</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Demand</th><th>Capacity</th><th>Fleet</th><th>Trips required</th><th>Single-wave status</th><th>Uncovered kits</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>120 kits</td><td>40 kits/truck</td><td>4 trucks</td><td>3 trips</td><td>Covered (1 spare truck)</td><td>0 kits</td></tr>
+              <tr><td>120 kits</td><td>40 kits/truck</td><td>2 trucks</td><td>3 trips</td><td>Short by 1 truck</td><td>40 kits</td></tr>
+              <tr><td>200 kits</td><td>40 kits/truck</td><td>3 trucks</td><td>5 trips</td><td>Short by 2 trucks</td><td>80 kits</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Scope & Limits -->
+      <section id="limits" class="info-section" aria-labelledby="limits-title">
+        <div class="info-head">
+          <p class="eyebrow">07 / SCOPE &amp; LIMITATIONS</p>
+          <h2 id="limits-title">What this simulator models — and what it doesn’t</h2>
+        </div>
+        <div class="info-grid-2">
+          <article class="info-card">
+            <h3>Included in RescueGrid</h3>
+            <ul class="clean-list">
+              <li>Interactive 14 × 10 grid with movable depot and shelter</li>
+              <li>Three flood severity tiers (1–3) plus impassable road closures</li>
+              <li>Live dual-objective Dijkstra comparison with tunable risk weight</li>
+              <li>Fleet sizing, trip shortfall calculation, and JSON scenario export</li>
+            </ul>
+          </article>
+          <article class="info-card">
+            <h3>Explicitly out of scope</h3>
+            <ul class="clean-list">
+              <li>No live GPS, satellite maps, weather feeds, or traffic telemetry</li>
+              <li>Single-depot, single-shelter model (no multi-stop vehicle routing)</li>
+              <li>Static hazard snapshot without time-varying flood progression</li>
+              <li>Licensed under MIT for education, prototyping, and demos</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <section id="founder" aria-labelledby="founder-name">
+        <img src="founder.jpg" width="138" height="138" loading="lazy" alt="Tabish Syed">
+        <div><small>About the founder</small><h2 id="founder-name">Tabish Syed</h2>
+        AI Agent Architect<br>Founder of RescueGrid<br>
+        <a class="mail" href="mailto:tabishsyed05@gmail.com?subject=RescueGrid%20enquiry">Get in touch ↗</a></div>
+        <address><a href="tel:+917875012501"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M6 3H3C2 13 11 22 21 21V16L16 14L13 16Q9 14 8 11L10 8L8 3Z"/></svg>Phone</b>+91 78750 12501</a>
+        <a href="mailto:tabishsyed05@gmail.com"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M2 5H22V19H2ZM2 5L12 13L22 5"/></svg>Email</b>tabishsyed05@gmail.com</a>
+        <a href="https://www.linkedin.com/in/tabish-syed-52970325b/"><b><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M4 9V20M4 4V5M10 20V9M10 14C10 7 20 7 20 14V20"/></svg>LinkedIn</b>tabish-syed-52970325b</a>
+        </address>
+      </section>
+    </main>
+    <footer class="footer"><span>RESCUEGRID <b>·</b> CREATED BY TABISH SYED · MIT LICENSE</span><span>All map &amp; hazard data is simulated</span></footer>
   </div>
 </body>
 </html>
